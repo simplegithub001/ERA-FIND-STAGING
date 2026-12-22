@@ -42,6 +42,13 @@ window.showToast = function(message, type = "info") {
         setTimeout(() => toast.remove(), 300);
     }, 3500);
 };
+window.eraFindPasswordRecoveryActive = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type") === "recovery";
+if (window.supabaseClient?.auth) {
+    window.supabaseClient.auth.onAuthStateChange(function (event) {
+        if (event === "PASSWORD_RECOVERY") window.eraFindPasswordRecoveryActive = true;
+    });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
 
     console.log("Era Find is ready.");
@@ -69,14 +76,26 @@ document.addEventListener("DOMContentLoaded", function () {
     const switchToSignup = document.getElementById("switchToSignup");
     const switchToLogin = document.getElementById("switchToLogin");
     const authError = document.getElementById("authError");
+    const authStatus = document.getElementById("authStatus");
+    const authTabs = document.querySelector(".auth-tabs");
+    const passwordResetRequestForm = document.getElementById("passwordResetRequestForm");
+    const passwordRecoveryForm = document.getElementById("passwordRecoveryForm");
+    const forgotPasswordLink = document.getElementById("forgotPasswordLink");
+    const backToLoginFromReset = document.getElementById("backToLoginFromReset");
+    const resetEmailInput = document.getElementById("resetEmail");
+    const passwordResetStatus = document.getElementById("passwordResetStatus");
 
     function showAuthTab(mode) {
         const isLogin = mode === "login";
         authTabLogin.classList.toggle("active", isLogin);
         authTabSignup.classList.toggle("active", !isLogin);
+        if (authTabs) authTabs.style.display = "flex";
         loginForm.style.display = isLogin ? "flex" : "none";
         signupForm.style.display = isLogin ? "none" : "flex";
+        if (passwordResetRequestForm) passwordResetRequestForm.style.display = "none";
+        if (passwordRecoveryForm) passwordRecoveryForm.style.display = "none";
         if (authError) authError.style.display = "none";
+        setAuthStatus("");
     }
         // ==========================================
     // STAGE 5.1 — AUTH ACTIONS (SIGNUP, LOGIN, LOGOUT)
@@ -92,6 +111,37 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         authError.textContent = message;
         authError.style.display = "block";
+    }
+
+    function setAuthStatus(message) {
+        if (!authStatus) return;
+        authStatus.textContent = message || "";
+        authStatus.style.display = message ? "block" : "none";
+    }
+
+    function showPasswordResetRequestForm() {
+        if (authTabs) authTabs.style.display = "none";
+        if (loginForm) loginForm.style.display = "none";
+        if (signupForm) signupForm.style.display = "none";
+        if (passwordRecoveryForm) passwordRecoveryForm.style.display = "none";
+        if (passwordResetRequestForm) passwordResetRequestForm.style.display = "flex";
+        const loginEmailInput = document.getElementById("loginEmail");
+        if (resetEmailInput && loginEmailInput) resetEmailInput.value = loginEmailInput.value.trim();
+        if (passwordResetStatus) passwordResetStatus.textContent = "";
+        if (authError) authError.style.display = "none";
+        setAuthStatus("");
+        showAuthScreen();
+    }
+
+    function showPasswordRecoveryForm() {
+        if (authTabs) authTabs.style.display = "none";
+        if (loginForm) loginForm.style.display = "none";
+        if (signupForm) signupForm.style.display = "none";
+        if (passwordResetRequestForm) passwordResetRequestForm.style.display = "none";
+        if (passwordRecoveryForm) passwordRecoveryForm.style.display = "flex";
+        if (authError) authError.style.display = "none";
+        setAuthStatus("");
+        showAuthScreen();
     }
 
     // Set loading state on a submit button.
@@ -325,6 +375,124 @@ document.addEventListener("DOMContentLoaded", function () {
         switchToLogin.addEventListener("click", function (e) {
             e.preventDefault();
             showAuthTab("login");
+        });
+    }
+
+
+    if (forgotPasswordLink) {
+        forgotPasswordLink.addEventListener("click", function (event) {
+            event.preventDefault();
+            showPasswordResetRequestForm();
+        });
+    }
+    if (backToLoginFromReset) {
+        backToLoginFromReset.addEventListener("click", function (event) {
+            event.preventDefault();
+            showAuthTab("login");
+        });
+    }
+
+    if (passwordResetRequestForm) {
+        passwordResetRequestForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            setAuthError(null);
+            setAuthStatus("");
+            if (passwordResetStatus) passwordResetStatus.textContent = "";
+
+            const email = resetEmailInput ? resetEmailInput.value.trim() : "";
+            const submitButton = document.getElementById("passwordResetRequestButton");
+            if (!email) {
+                setAuthError("Enter the email address for your account.");
+                return;
+            }
+
+            setButtonLoading(submitButton, true, "Sending...");
+            try {
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + window.location.pathname
+                });
+                if (error) {
+                    console.error("Password reset request failed:", error);
+                    setAuthError(error.message || "Could not send a reset link. Please try again.");
+                    return;
+                }
+                if (passwordResetStatus) {
+                    passwordResetStatus.textContent = "If an account exists for that address, a reset link has been sent.";
+                }
+            } catch (error) {
+                console.error("Password reset request failed:", error);
+                setAuthError("Could not send a reset link. Please try again.");
+            } finally {
+                setButtonLoading(submitButton, false);
+            }
+        });
+    }
+
+    let passwordRecoveryActive = window.eraFindPasswordRecoveryActive === true;
+
+    supabaseClient.auth.onAuthStateChange(function (event) {
+        if (event === "PASSWORD_RECOVERY") {
+            passwordRecoveryActive = true;
+            window.eraFindPasswordRecoveryActive = true;
+            showPasswordRecoveryForm();
+        }
+    });
+
+    if (passwordRecoveryForm) {
+        passwordRecoveryForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            setAuthError(null);
+            setAuthStatus("");
+
+            const passwordInput = document.getElementById("newPassword");
+            const confirmInput = document.getElementById("confirmNewPassword");
+            const submitButton = document.getElementById("passwordRecoveryButton");
+            const password = passwordInput ? passwordInput.value : "";
+            const confirmPassword = confirmInput ? confirmInput.value : "";
+
+            if (password.length < 6) {
+                setAuthError("Use a password with at least 6 characters.");
+                return;
+            }
+            if (password !== confirmPassword) {
+                setAuthError("The passwords do not match.");
+                return;
+            }
+
+            setButtonLoading(submitButton, true, "Updating...");
+            try {
+                const { error } = await supabaseClient.auth.updateUser({ password: password });
+                if (error) {
+                    setAuthError(error.message || "Could not update the password. Please try again.");
+                    return;
+                }
+
+                const { data: { user: recoveryUser } } = await supabaseClient.auth.getUser();
+                const recoveryEmail = recoveryUser?.email || "";
+                let signOutFailed = false;
+                try {
+                    const { error: signOutError } = await supabaseClient.auth.signOut();
+                    signOutFailed = Boolean(signOutError);
+                } catch (signOutError) {
+                    console.error("Sign out after password update failed:", signOutError);
+                    signOutFailed = true;
+                }
+
+                passwordRecoveryActive = false;
+                window.eraFindPasswordRecoveryActive = false;
+                passwordRecoveryForm.reset();
+                showAuthTab("login");
+                const loginEmailInput = document.getElementById("loginEmail");
+                if (loginEmailInput) loginEmailInput.value = recoveryEmail;
+                setAuthStatus(signOutFailed
+                    ? "Password updated. Refresh the page, then log in with your new password."
+                    : "Password updated. Log in with your new password.");
+            } catch (error) {
+                console.error("Password update failed:", error);
+                setAuthError("Could not update the password. Please try again.");
+            } finally {
+                setButtonLoading(submitButton, false);
+            }
         });
     }
 
@@ -3644,7 +3812,10 @@ supabaseClient
 
         const isAuthenticated = await loadAuthenticatedUser();
 
-        if (isAuthenticated) {
+        if (passwordRecoveryActive) {
+            showPasswordRecoveryForm();
+            showAuthScreen();
+        } else if (isAuthenticated) {
             // Paint the UI.
             renderRoleIndicators();
             renderRoleBasedUI();
