@@ -44,6 +44,7 @@
 
             <!-- Error display -->
             <div id="authError" class="auth-error" style="display: none;"></div>
+            <div id="authStatus" class="auth-hint" role="status" aria-live="polite" style="display: none; margin-top: 8px;"></div>
 
             <!-- ── LOGIN FORM ── -->
             <form id="loginForm" class="auth-form">
@@ -56,7 +57,32 @@
                     <input type="password" id="loginPassword" placeholder="Your password" required autocomplete="current-password">
                 </div>
                 <button type="submit" class="auth-submit" id="loginSubmitButton">Log in</button>
+                <div class="auth-hint"><a href="#" id="forgotPasswordLink">Forgot your password?</a></div>
                 <div class="auth-hint">No account yet? <a href="#" id="switchToSignup">Sign up</a></div>
+            </form>
+
+            <!-- Password reset request form -->
+            <form id="passwordResetRequestForm" class="auth-form" style="display: none;">
+                <div class="form-group">
+                    <label for="resetEmail">Email</label>
+                    <input type="email" id="resetEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <button type="submit" class="auth-submit" id="passwordResetRequestButton">Send reset link</button>
+                <div id="passwordResetStatus" class="auth-hint" role="status" aria-live="polite"></div>
+                <div class="auth-hint">Remember your password? <a href="#" id="backToLoginFromReset">Log in</a></div>
+            </form>
+
+            <!-- Set a new password after opening a recovery link -->
+            <form id="passwordRecoveryForm" class="auth-form" style="display: none;">
+                <div class="form-group">
+                    <label for="newPassword">New password</label>
+                    <input type="password" id="newPassword" required minlength="6" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirm new password</label>
+                    <input type="password" id="confirmNewPassword" required minlength="6" autocomplete="new-password">
+                </div>
+                <button type="submit" class="auth-submit" id="passwordRecoveryButton">Update password</button>
             </form>
 
             <!-- ── SIGNUP FORM (hidden by default) ── -->
