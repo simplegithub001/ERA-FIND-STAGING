@@ -1,0 +1,848 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Era Find | Your Neighbourhood, Connected</title>
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="Style.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex,nofollow,noarchive"><style>body{padding-top:25px}#novaStagingBanner{position:fixed;top:0;left:0;right:0;z-index:2147483647;height:25px;line-height:25px;text-align:center;background:#9a3412;color:#fff;font:700 12px/25px system-ui,sans-serif;letter-spacing:.04em}</style></head>
+
+<body><div id="novaStagingBanner">ERA FIND STAGING - TEST PROJECT ONLY</div>
+
+    <!-- ==========================================
+         AUTH SCREEN (Stage 5.1)
+         ==========================================
+         Shown when no user is logged in.
+         Hidden when a valid session exists.
+         Managed by script.js based on Supabase auth state. -->
+    <div id="authScreen" class="auth-screen auth-hidden">
+
+        <div class="auth-card">
+
+            <!-- Logo / brand -->
+            <div class="auth-brand">
+                <div class="brand-icon">E</div>
+                <div class="brand-name">ERA FIND</div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="authTabLogin" data-mode="login">Log in</button>
+                <button type="button" class="auth-tab" id="authTabSignup" data-mode="signup">Sign up</button>
+            </div>
+
+            <!-- Error display -->
+            <div id="authError" class="auth-error" style="display: none;"></div>
+
+            <!-- ── LOGIN FORM ── -->
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Your password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="auth-submit" id="loginSubmitButton">Log in</button>
+                <div class="auth-hint">No account yet? <a href="#" id="switchToSignup">Sign up</a></div>
+            </form>
+
+            <!-- ── SIGNUP FORM (hidden by default) ── -->
+            <form id="signupForm" class="auth-form" style="display: none;">
+                <div class="form-group">
+                    <label for="signupName">Your name</label>
+                    <input type="text" id="signupName" placeholder="e.g. Tonny" required maxlength="50" autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label>I want to join as</label>
+                    <div class="role-choice">
+                        <label class="role-choice-option">
+                            <input type="radio" name="signupRole" value="customer" checked id="roleCustomer">
+                            <span>🛒 Customer — post errands</span>
+                        </label>
+                        <label class="role-choice-option">
+                            <input type="radio" name="signupRole" value="runner" id="roleRunner">
+                            <span>🏃 Runner — earn by helping</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- STAGE 7.3: Phone number for runners only -->
+                <div class="form-group" id="phoneGroup" style="display: none;">
+                    <label for="signupPhone">Phone Number (M-Pesa)</label>
+                    <input 
+                        type="tel" 
+                        id="signupPhone" 
+                        placeholder="e.g. 0712345678" 
+                        maxlength="15"
+                        pattern="[0-9+ ]{9,15}"
+                    >
+                    <small style="font-size: 10px; color: #718096; margin-top: 4px;">Required for runners. We'll use this for payments and verification.</small>
+                </div>
+                <button type="submit" class="auth-submit" id="signupSubmitButton">Create account</button>
+                <div class="auth-hint">Already have an account? <a href="#" id="switchToLogin">Log in</a></div>
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- ERA FIND APPLICATION -->
+    
+<div id="app" class="app-loading">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">E</div>
+            <div class="brand-name">ERA FIND</div>
+        </div>
+
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="navigation">
+
+            <a href="#" class="nav-link active" id="dashboardNav">
+    <span>⌂</span> Dashboard
+</a>
+
+            <a href="#" class="nav-link" id="openErrandNav">
+    <span>＋</span> Post an Errand
+</a>
+            <a href="#" class="nav-link" id="myErrandsNav">
+    <span>▤</span> My Errands
+</a>
+
+            <a href="#" class="nav-link" id="exploreErrandsNav">
+                <span>◎</span> Explore Errands
+            </a>
+                        <a href="#" class="nav-link" id="myOffersNav" style="display: none;">
+                <span>📨</span> My Offers
+            </a>
+
+        </nav>
+
+        <div class="sidebar-label">ACCOUNT</div>
+
+        <nav class="navigation">
+
+            <a href="#" class="nav-link">
+                <span>♙</span> My Profile
+            </a>
+
+            <a href="#" class="nav-link">
+                <span>⚙</span> Settings
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <div class="help-icon">?</div>
+                <strong>Need some help?</strong>
+                <p>We're here to make your errands easier.</p>
+            </div>
+
+            <div class="sidebar-footer">
+                ERA FIND © 2026
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div class="location">
+                <span>⌖</span>
+                <div>
+                    <small>Your neighbourhood</small>
+                    <strong>Roysambu, Nairobi</strong>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+
+                <button class="notification-button" type="button">
+                    ♧
+                </button>
+
+                <div class="user-profile" id="userProfileBlock">
+                    <div class="user-avatar" id="userAvatar">T</div>
+                    <div class="user-details">
+                        <strong id="userWelcomeName">Welcome, Tonny</strong>
+                        <small id="userRoleLabel">Customer account</small>
+                    </div>
+                    <button type="button" class="logout-button" id="logoutButton" title="Log out">
+                        Log out
+                    </button>
+                </div>
+
+                <!-- ROLE SWITCHER (Stage 3.1) -->
+                <button
+                    type="button"
+                    class="role-switcher"
+                    id="roleSwitcherButton"
+                    title="Switch between Customer and Runner modes"
+                >
+                    <span class="role-switcher-icon" id="roleSwitcherIcon">👤</span>
+                    <span class="role-switcher-text" id="roleSwitcherText">Customer</span>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD BODY -->
+        <section class="dashboard-body">
+
+            <!-- WELCOME SLIDER -->
+            <section class="welcome-slider" id="welcomeSlider">
+                
+                <!-- Slide 1 -->
+                <div class="slide active" id="slide-1">
+                    <div class="slide-content">
+                        <span class="slide-tag" id="slide1Tag">YOUR NEIGHBOURHOOD, CONNECTED</span>
+                        <h1 id="slide1Headline">Your errands.<br><span>Handled with ease.</span></h1>
+                        <p id="slide1Subtext">Get everyday tasks done by trusted local runners. More time for what matters.</p>
+                        <button class="primary-button" type="button" id="welcomePrimaryButton">+ Post an Errand</button>
+                    </div>
+                    <div class="slide-visual">
+                        <div class="visual-circle brand-circle" id="logo-slide-1">E</div>
+                        <div class="visual-caption" id="slide1Caption">Your local errands, simplified.</div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slide" id="slide-2">
+                    <div class="slide-content">
+                        <span class="slide-tag">TRUSTED LOCAL HELP</span>
+                        <h1>Your neighbours.<br><span>Your runners.</span></h1>
+                        <p>Support your local community. Hire verified runners right in Roysambu who know the area inside out.</p>
+                    </div>
+                    <div class="slide-visual">
+                        <div class="visual-circle brand-circle" id="logo-slide-2">E</div>
+                        <div class="visual-caption">Community first, always.</div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slide" id="slide-3">
+                    <div class="slide-content">
+                        <span class="slide-tag">EARN ON YOUR SCHEDULE</span>
+                        <h1>Turn your free time.<br><span>Into income.</span></h1>
+                        <p>Got a bike? Got an hour? Join the network of Era Find runners and start earning today.</p>
+                    </div>
+                    <div class="slide-visual">
+                        <div class="visual-circle brand-circle" id="logo-slide-3">E</div>
+                        <div class="visual-caption">Flexible work, real earnings.</div>
+                    </div>
+                </div>
+
+                <!-- Dots for navigation -->
+                <div class="slider-dots">
+                    <span class="dot active" onclick="goToSlide(0)"></span>
+                    <span class="dot" onclick="goToSlide(1)"></span>
+                    <span class="dot" onclick="goToSlide(2)"></span>
+                </div>
+
+            </section>
+
+
+            <!-- SERVICE CATEGORIES -->
+            <section class="dashboard-section" id="servicesSection">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>What do you need done?</h2>
+                        <p>Choose a service to get started.</p>
+                    </div>
+
+                    <a href="#" class="view-all" id="viewAllServicesBtn">View all services →</a>
+                </div>
+
+
+                <!-- CUSTOMER GRID -->
+                <div class="category-grid" id="customerServicesGrid">
+
+                    <div class="category-card" data-category="Shopping">
+                        <div class="category-icon shopping">🛒</div>
+                        <h3>Shopping</h3>
+                        <p>Groceries and essentials</p>
+                    </div>
+
+                    <div class="category-card" data-category="Pickup & Delivery">
+                        <div class="category-icon delivery">📦</div>
+                        <h3>Pickup & Delivery</h3>
+                        <p>Move items around locally</p>
+                    </div>
+
+                    <div class="category-card" data-category="Documents">
+                        <div class="category-icon documents">📄</div>
+                        <h3>Documents</h3>
+                        <p>Collection and drop-offs</p>
+                    </div>
+
+                    <div class="category-card" data-category="Queue Assistance">
+                        <div class="category-icon queues">⏳</div>
+                        <h3>Queue Assistance</h3>
+                        <p>Save time on waiting</p>
+                    </div>
+
+                    <div class="category-card" data-category="Household">
+                        <div class="category-icon household">🏠</div>
+                        <h3>Household</h3>
+                        <p>Everyday household errands</p>
+                    </div>
+
+                </div>
+                                <!-- RUNNER GRID (Hidden by default) -->
+                <div class="category-grid" id="runnerServicesGrid" style="display: none;">
+                    
+                    <div class="category-card" id="runnerFindWorkBtn">
+                        <div class="category-icon shopping" style="background: #eff6ff;">🔍</div>
+                        <h3>Find Work</h3>
+                        <p>Browse open errands nearby</p>
+                    </div>
+
+                    <div class="category-card" onclick="document.getElementById('myOffersNav').click();">
+                        <div class="category-icon queues" style="background: #fef3c7;">📨</div>
+                        <h3>My Offers</h3>
+                        <p>View your active bids</p>
+                    </div>
+
+                    <div class="category-card">
+                        <div class="category-icon household" style="background: #dcfce7;">💼</div>
+                        <h3>My Earnings</h3>
+                        <p>Track your completed jobs</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- RECENT ERRANDS -->
+            <section class="dashboard-section" id="errandsSection">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Explore local errands</h2>
+                        <p>Discover opportunities in your neighbourhood.</p>
+                    </div>
+
+                    <a href="#" class="view-all" id="viewAllErrandsBtn">View all →</a>
+                </div>
+
+
+                <div id="errandGrid" class="errand-grid">
+
+    <!-- Published errands will appear here automatically -->
+
+</div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+<!-- POST AN ERRAND MODAL -->
+
+<div class="modal-overlay" id="errandModal">
+
+    <div class="modal-container">
+
+        <div class="modal-header">
+
+            <div>
+                <span class="modal-tag">ERA FIND MARKETPLACE</span>
+                <h2 id="errandModalTitle">Post an Errand</h2>
+                <p id="errandModalSubtitle">Tell your neighbourhood what you need done.</p>
+            </div>
+
+            <button type="button" class="close-modal" id="closeErrandModal">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="errandForm">
+
+            <div class="form-group" id="errandTitleGroup">
+
+                <label for="errandTitle">What do you need done?</label>
+
+                <input
+                    type="text"
+                    id="errandTitle"
+                    placeholder="e.g. Grocery shopping"
+                    required
+                    maxlength="80"
+                >
+
+            </div>
+
+
+            <div class="form-group" id="errandCategoryGroup">
+
+                <label for="errandCategory">Errand category</label>
+
+                <select id="errandCategory" required>
+
+                    <option value="">Select a category</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Pickup & Delivery">Pickup & Delivery</option>
+                    <option value="Documents">Documents</option>
+                    <option value="Queue Assistance">Queue Assistance</option>
+                    <option value="Household">Household</option>
+                    <option value="Other">Other</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="errandDescription">Describe your errand</label>
+
+                <textarea
+                    id="errandDescription"
+                    placeholder="Provide details about what needs to be done..."
+                    required
+                    maxlength="500"
+                ></textarea>
+
+                <div class="nova-draft-controls" id="novaDraftControls" hidden>
+                    <button type="button" class="secondary-button" id="draftWithNovaButton">
+                        Draft with Nova
+                    </button>
+                    <p id="novaDraftStatus" role="status" aria-live="polite"></p>
+                </div>
+
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="errandLocation">Location</label>
+
+                    <input
+                        type="text"
+                        id="errandLocation"
+                        placeholder="e.g. Roysambu"
+                        required
+                        maxlength="100"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="errandFee">Proposed fee (KSh)</label>
+
+                    <input
+                        type="number"
+                        id="errandFee"
+                        placeholder="300"
+                        min="1"
+                        max="100000"
+                        step="1"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <button type="submit" class="submit-errand" id="errandSubmitButton">
+                Publish Errand
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+<!-- ERRAND DETAILS MODAL -->
+
+<div class="modal-overlay" id="errandDetailsModal">
+
+    <div class="modal-container">
+
+        <div class="modal-header">
+
+            <div>
+                <span class="modal-tag" id="detailsCategoryTag">ERRAND</span>
+                <h2 id="detailsTitle">Errand title</h2>
+                <p id="detailsMeta">Posted recently</p>
+            </div>
+
+            <button type="button" class="close-modal" id="closeDetailsModal">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="details-body">
+
+            <div class="details-section">
+                <label class="details-label">Description</label>
+                <p id="detailsDescription" class="details-text"></p>
+            </div>
+
+            <!-- STAGE 7.4: Posted By (hidden if you own the errand) -->
+            <div class="details-section" id="detailsPosterSection" style="display: none;">
+                <label class="details-label">Posted By</label>
+                <p id="detailsPosterName" class="details-text"></p>
+            </div>
+
+            <div class="details-row">
+
+                <div class="details-section">
+                    <label class="details-label">Location</label>
+                    <p id="detailsLocation" class="details-text"></p>
+                </div>
+
+                <div class="details-section">
+                    <label class="details-label">Proposed fee</label>
+                    <p id="detailsFee" class="details-text details-fee"></p>
+                </div>
+
+            </div>
+
+            <!-- STAGE 7: TRUST BADGE (hidden unless runner is assigned) -->
+            <div class="details-section" id="detailsTrustSection" style="display: none;">
+                <label class="details-label">Runner Trust</label>
+                <div id="detailsTrustBadge"></div>
+            </div>
+
+                        <div class="details-section">
+                <label class="details-label">Status</label>
+                <p><span class="errand-status" id="detailsStatus">Open</span></p>
+            </div>
+
+            <!-- STAGE 3.6 — Offers received (hidden unless applicable) -->
+            <div class="details-section" id="detailsOffersSection" style="display: none;">
+                <label class="details-label" id="detailsOffersHeading">Offers received</label>
+                <div class="details-offers-list" id="detailsOffersList"></div>
+            </div>
+
+                        <!-- STAGE 4.4 — Your rating (hidden unless already reviewed) -->
+            <div class="details-section" id="detailsRatingSection" style="display: none;">
+                <label class="details-label" id="detailsRatingHeading">Rating</label>
+                <div id="detailsRatingDisplay"></div>
+            </div>
+        </div>
+
+            <!-- STAGE 8: PAYMENT BANNER (shows if paid) -->
+            <div class="details-section" id="detailsPaymentSection" style="display: none;">
+                <label class="details-label">Payment Status</label>
+                <div id="detailsPaymentBadge"></div>
+            </div>
+
+                <div class="details-actions">
+            <button type="button" class="danger-button" id="detailsDeleteButton">
+                Delete errand
+            </button>
+            <button type="button" class="danger-button" id="detailsReportButton" style="display: none; margin-right: 0; margin-left: 10px;">
+                🚩 Report
+            </button>
+            <button type="button" class="primary-action-button" id="detailsPayButton" style="display: none; background: #16a34a;">
+                Pay via M-Pesa
+            </button>
+            <button type="button" class="primary-action-button" id="detailsRateButton" style="display: none;">
+                Rate runner
+            </button>
+            <button type="button" class="primary-action-button" id="detailsMessageButton" style="display: none;">
+                Message runner
+            </button>
+            <button type="button" class="primary-action-button" id="detailsEditButton">
+                Edit errand
+            </button>
+            <button type="button" class="secondary-button" id="detailsCancelButton">
+                Close
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MAKE AN OFFER MODAL (Stage 3.4) -->
+
+<div class="modal-overlay" id="offerModal">
+
+    <div class="modal-container">
+
+        <div class="modal-header">
+
+            <div>
+                <span class="modal-tag">SUBMIT AN OFFER</span>
+                <h2>Make an offer</h2>
+                <p>Pitch your price for this errand.</p>
+            </div>
+
+            <button type="button" class="close-modal" id="closeOfferModal">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="offer-context">
+            <div class="offer-context-title" id="offerErrandTitle">Errand title</div>
+            <div class="offer-context-meta" id="offerErrandMeta">Customer proposed KSh 0</div>
+        </div>
+
+        <form id="offerForm">
+
+            <div class="form-group">
+
+                <label for="offerAmount">Your offer (KSh)</label>
+
+                <input
+                    type="number"
+                    id="offerAmount"
+                    placeholder="e.g. 250"
+                    min="1"
+                    max="100000"
+                    step="1"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="offerMessage">Message to customer (optional)</label>
+
+                <textarea
+                    id="offerMessage"
+                    placeholder="e.g. I can pick this up in 20 minutes."
+                    maxlength="300"
+                ></textarea>
+
+            </div>
+
+            <button type="submit" class="submit-errand" id="offerSubmitButton">
+                Send offer
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+<!-- CHAT MODAL (Stage 4.2) -->
+
+<div class="modal-overlay" id="chatModal">
+
+    <div class="modal-container">
+
+        <div class="modal-header">
+
+            <div>
+                <span class="modal-tag">MESSAGES</span>
+                <h2 id="chatModalTitle">Errand chat</h2>
+                <p id="chatModalSubtitle">Coordinate with the other party.</p>
+            </div>
+
+            <button type="button" class="close-modal" id="closeChatModal">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="chat-thread" id="chatThread">
+            <!-- Messages render here -->
+        </div>
+
+        <form class="chat-form" id="chatForm">
+            <textarea
+                class="chat-input"
+                id="chatInput"
+                placeholder="Type a message..."
+                maxlength="500"
+                required
+            ></textarea>
+            <button type="submit" class="chat-send-button">
+                Send
+            </button>
+        </form>
+
+    </div>
+
+</div>
+<!-- RATE RUNNER MODAL (Stage 4.4) -->
+
+<div class="modal-overlay" id="rateModal">
+
+    <div class="modal-container">
+
+        <div class="modal-header">
+
+            <div>
+                <span class="modal-tag">RATE THE RUNNER</span>
+                <h2 id="rateModalTitle">Rate your experience</h2>
+                <p id="rateModalSubtitle">Your feedback helps build trust in the neighbourhood.</p>
+            </div>
+
+            <button type="button" class="close-modal" id="closeRateModal">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="rateForm">
+
+            <div class="form-group">
+                <label>How was the work?</label>
+                <div class="star-rating" id="starRating">
+                    <button type="button" class="star-button" data-star="1" aria-label="1 star">★</button>
+                    <button type="button" class="star-button" data-star="2" aria-label="2 stars">★</button>
+                    <button type="button" class="star-button" data-star="3" aria-label="3 stars">★</button>
+                    <button type="button" class="star-button" data-star="4" aria-label="4 stars">★</button>
+                    <button type="button" class="star-button" data-star="5" aria-label="5 stars">★</button>
+                </div>
+                <div class="star-rating-hint" id="starRatingHint">Tap a star to rate</div>
+            </div>
+
+            <div class="form-group">
+                <label for="rateText">Anything else? (optional)</label>
+                <textarea
+                    id="rateText"
+                    placeholder="Share a brief comment about the runner's work..."
+                    maxlength="400"
+                ></textarea>
+            </div>
+
+            <button type="submit" class="submit-errand" id="rateSubmitButton">
+                Submit rating
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+<!-- REPORT USER MODAL (Stage 7.2) -->
+
+<div class="modal-overlay" id="reportModal">
+
+    <div class="modal-container">
+
+        <div class="modal-header">
+            <div>
+                <span class="modal-tag" style="color: #b91c1c;">REPORT A PROBLEM</span>
+                <h2>Report this user</h2>
+                <p>Help us keep Era Find safe. Your report is private.</p>
+            </div>
+            <button type="button" class="close-modal" id="closeReportModal">&times;</button>
+        </div>
+
+        <form id="reportForm">
+            <div class="form-group">
+                <label for="reportReason">Why are you reporting this user?</label>
+                <select id="reportReason" required>
+                    <option value="">Select a reason</option>
+                    <option value="Scam / Theft">Scam or Theft</option>
+                    <option value="Harassment">Harassment or Abusive Language</option>
+                    <option value="Unprofessional">Unprofessional Behavior</option>
+                    <option value="No Show">Did not show up / Abandoned errand</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="reportDetails">Additional details (optional)</label>
+                <textarea id="reportDetails" placeholder="Tell us exactly what happened..." maxlength="500"></textarea>
+            </div>
+
+            <button type="submit" class="submit-errand" style="background: #b91c1c;" id="reportSubmitButton">
+                Submit Report
+            </button>
+        </form>
+
+    </div>
+
+</div>
+<!-- ⬆ #reportModal is closed HERE -->
+
+<!-- STAGE 8: PAYMENT MODAL — now a SIBLING of #reportModal -->
+<div class="modal-overlay" id="paymentModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <div>
+                <span class="modal-tag" style="color: #16a34a;">CONFIRM PAYMENT</span>
+                <h2>Mark as Paid</h2>
+                <p>Confirm you have paid the runner directly via M-Pesa.</p>
+            </div>
+            <button type="button" class="close-modal" id="closePaymentModal">&times;</button>
+        </div>
+
+        <div class="offer-context" style="border-left: 4px solid #16a34a;">
+            <div class="offer-context-title" id="paymentRunnerName">Runner</div>
+            <div class="offer-context-meta" id="paymentAmount">Amount</div>
+        </div>
+
+        <form id="paymentForm">
+            <div class="form-group">
+                <label for="mpesaRef">M-Pesa Transaction Code</label>
+                <input type="text" id="mpesaRef" placeholder="e.g. SFE8K2L9XZ" required maxlength="10">
+                <small style="font-size: 10px; color: #718096; margin-top: 4px;">Found in your M-Pesa confirmation SMS.</small>
+            </div>
+            <button type="submit" class="submit-errand" style="background: #16a34a;">Confirm Payment</button>
+        </form>
+    </div>
+</div>
+<!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;"></div>
+
+
+    <!-- Supabase JS library (CDN) — must load BEFORE supabase.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Local config (URL + anon key) — must load BEFORE supabase.js -->
+    <script src="config.js"></script>
+
+    <!-- Supabase client initialization — must load BEFORE script.js -->
+    <script src="supabase.js"></script>
+
+    <!-- Main JavaScript — last, so it can rely on the above -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
+
